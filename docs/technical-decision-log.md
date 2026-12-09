@@ -1,4 +1,3 @@
-
 # WorkFlowX – Technical Decision Log
 
 This document records important design and technical decisions made during WorkFlowX development.
@@ -18,20 +17,30 @@ This document records important design and technical decisions made during WorkF
 
 ## TDL-002 – Role-Based Access Control
 
-**Status:** Proposed
+**Status:** Confirmed business requirement; technical implementation proposed
 
-**Decision:** WorkFlowX will use role-based access control.
+**Decision:** WorkFlowX will use role-based access control with six roles.
+
+**Roles:**
+- Platform Admin
+- Organization Admin
+- Finance Head
+- Finance User
+- Manager
+- Employee
 
 **Reason:** Different users have different responsibilities and permissions.
 
 **Proposed approach:**
-- Define roles such as Organization Admin, Manager, Finance Head, Finance User and Employee.
-- Verify permissions on the backend.
+- Assign only one role to each user within an organization in the initial release.
+- Organization Admin assigns and changes employee roles.
 - Prevent users from granting themselves permissions.
+- Verify permissions on the backend.
+- Invalidate active sessions after a role change.
 
 ## TDL-003 – Audit Logging
 
-**Status:** Proposed
+**Status:** Confirmed business requirement; technical implementation proposed
 
 **Decision:** Important business activities must be recorded.
 
@@ -42,6 +51,7 @@ This document records important design and technical decisions made during WorkF
 - Record when it happened.
 - Record previous and new values where applicable.
 - Record the reason for important changes.
+- Protect audit records from unauthorized modification or deletion.
 
 ## TDL-004 – Expense Payment Tracking
 
@@ -55,10 +65,11 @@ This document records important design and technical decisions made during WorkF
 - Maintain individual payment records.
 - Calculate total paid and remaining balance.
 - Mark the expense as Paid after the full approved amount is paid.
+- Keep approval and payment as separate activities.
 
 ## TDL-005 – Expense Approval Workflow
 
-**Status:** Proposed
+**Status:** Confirmed business requirement; detailed workflow implementation proposed
 
 **Decision:** Use a multi-level approval workflow as the target design.
 
@@ -69,6 +80,8 @@ This document records important design and technical decisions made during WorkF
 - Finance reviews next.
 - Preserve approval history.
 - Support temporary backup approval through the Finance Head.
+- Prevent users from approving their own expense requests.
+- Send a request to another authorized approver when the normal approver is also the requester.
 
 ## TDL-006 – Budget Exception Handling
 
@@ -117,6 +130,95 @@ Scheduled automatic reports are excluded from the initial release.
 
 Technology choices will be reviewed before implementation.
 
+## TDL-009 – Authentication and Session Security
+
+**Status:** Confirmed business requirement; technical implementation proposed
+
+**Decision:** WorkFlowX will use email and password authentication with controlled session management.
+
+**Reason:** User accounts and organizational information must be protected from unauthorized access.
+
+**Proposed approach:**
+- Require registered email and password for login.
+- Store passwords using secure hashing.
+- Provide expiring, single-use password-reset links.
+- Apply account protection after repeated failed login attempts.
+- Automatically log out users after 30 minutes of inactivity.
+- Support multiple active sessions across devices.
+- Provide an option to log out from all devices.
+- Invalidate sessions after role changes.
+- Exclude two-factor authentication from the initial release.
+
+## TDL-010 – Organization Lifecycle and Subscription Management
+
+**Status:** Confirmed business requirement; technical implementation proposed
+
+**Decision:** Each organization will have an independent subscription lifecycle.
+
+**Reason:** WorkFlowX is intended to operate as a subscription-based SaaS platform.
+
+**Proposed approach:**
+- Provide a 14-day free trial after email verification.
+- Support predefined subscription plans.
+- Support monthly and yearly billing.
+- Allow subscription upgrades, downgrades and cancellation.
+- Restrict normal workspace access after subscription expiration or cancellation.
+- Retain organizational data during restricted access.
+- Restore the existing workspace after renewal or reactivation.
+- Allow Platform Admin to suspend or reactivate organizations.
+
+## TDL-011 – Tenant Data Isolation and Security
+
+**Status:** Confirmed business requirement; technical implementation proposed
+
+**Decision:** Organization-owned data must remain isolated between tenants.
+
+**Reason:** One organization must never be able to view or modify another organization's business information.
+
+**Proposed approach:**
+- Associate every organization-owned record with an organization identifier.
+- Identify the user's organization through the authenticated account.
+- Enforce organization-level access checks in backend operations.
+- Protect uploaded documents and expense attachments.
+- Apply tenant isolation to reports, searches, exports and background jobs.
+- Reject unauthorized cross-organization requests.
+- Record cross-tenant access attempts for security monitoring.
+
+## TDL-012 – Role Assignment and Permission Enforcement
+
+**Status:** Confirmed business requirement; technical implementation proposed
+
+**Decision:** Each user will have one assigned role within an organization in the initial release.
+
+**Reason:** A clear role structure makes responsibilities and access permissions easier to manage.
+
+**Proposed approach:**
+- Organization Admin assigns and changes employee roles.
+- Employees cannot change their own roles.
+- Multiple roles per user are excluded from the initial release.
+- Enforce permissions in the backend rather than relying only on frontend visibility.
+- Reject unauthorized API requests and restricted resource access.
+- Prevent users from approving their own expense requests.
+- Record role changes in the audit log.
+- Invalidate active sessions after role changes.
+
+## TDL-013 – Initial Release Scope: Notifications
+
+**Status:** Confirmed – Excluded from initial release
+
+**Decision:** A dedicated notification system will not be included in the initial release.
+
+**Reason:** The initial development scope should remain manageable and focus on core business workflows.
+
+**Scope decision:**
+- Email notifications are excluded.
+- Push notifications are excluded.
+- An in-app notification center is excluded.
+- Users will check request statuses and pending work through dashboards and relevant expense and approval pages.
+- A dedicated notification system may be considered for a future version.
+
 ---
 
-**Last Updated:** 07 December 2026
+**Last Updated:** 09 December 2026
+
+**Document Version:** 0.2
