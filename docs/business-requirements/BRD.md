@@ -1,11 +1,11 @@
 # WorkFlowX – Business Requirements Document (BRD)
   
-**Document status:** Draft – Day 01  
+**Document status:** Draft – Requirements analysis (Day 02)  
 **Date created:** 07 December 2026  
-**Requirements covered:** BR-001 to BR-019  
+**Requirements covered:** BR-001 to BR-023  
 **Project:** WorkFlowX – Multi-Tenant SaaS Business Management Platform
 
-> This document records the business decisions discussed during the initial requirements session. Requirements analysis is still in progress. Details may be refined as additional requirements are discussed.
+> This document records the business decisions discussed during Day 01 and Day 02 requirements sessions. Requirements BR-001 to BR-023 have been documented. Remaining details and acceptance criteria may be refined during design and implementation.
 
 ## 1. Project Overview
 
@@ -30,14 +30,14 @@ WorkFlowX aims to bring these processes together in one centralized application.
 
 ## 4. User Roles
 
-| Role | Initial responsibility |
-|---|---|
-| Platform Admin | Creates organizations and arranges initial Organization Admin access. |
-| Organization Admin | Manages their own organization, employees, departments, expense policies, budgets and settings. |
-| Manager | Reviews expense requests from assigned reporting employees and views permitted team/department information. |
-| Finance Head | Oversees financial operations, reviews financial information, handles budget exceptions and can act as a temporary backup approver. |
-| Finance User | Verifies expenses, records payments and handles permitted financial operations. |
-| Employee | Submits actual expenses and advance requests, and views their own relevant information. |
+| Role               | Initial responsibility                                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Platform Admin     | Creates organizations and arranges initial Organization Admin access.                                                               |
+| Organization Admin | Manages their own organization, employees, departments, expense policies, budgets and settings.                                     |
+| Manager            | Reviews expense requests from assigned reporting employees and views permitted team/department information.                         |
+| Finance Head       | Oversees financial operations, reviews financial information, handles budget exceptions and can act as a temporary backup approver. |
+| Finance User       | Verifies expenses, records payments and handles permitted financial operations.                                                     |
+| Employee           | Submits actual expenses and advance requests, and views their own relevant information.                                             |
 
 ## 5. Business Requirements
 
@@ -154,7 +154,7 @@ WorkFlowX aims to bring these processes together in one centralized application.
 - The original rejection reason and approval history must be preserved.
 - Original submission details must not be silently overwritten.
 - Record who changed the request and when.
-- Notify the relevant approver when the request is resubmitted.
+- The relevant approver can identify resubmitted requests through the applicable expense and approval pages.
 
 ### BR-015 – Temporary Backup Approval
 
@@ -208,6 +208,139 @@ WorkFlowX aims to bring these processes together in one centralized application.
 - Historical reports should remain available for legitimate business reporting, including records belonging to deactivated employees.
 - Scheduled automatic reports are excluded from the initial version.
 
+### BR-020 – Authentication and Account Management
+
+- Users must log in using their registered email address and password.
+- Third-party login options are excluded from the initial release.
+- Users can reset forgotten passwords through a password-reset link sent to their registered email address.
+- Password-reset links must expire after a defined period and can only be used once.
+- Users can log out through the account menu. Logging out must invalidate the active session.
+- Protected information must not become accessible through the browser's Back button after logout.
+- Organization Admin can activate or deactivate employee accounts.
+- Deactivated users must not be able to log in, but their historical business records must be retained.
+- Organization Admin can reactivate previously deactivated accounts.
+- Users must be automatically logged out after 30 minutes of inactivity. User activity resets the inactivity timer.
+- Passwords must contain at least 8 characters, including an uppercase letter, a lowercase letter and a number.
+- Passwords must be securely hashed and never stored as plain text.
+- Users can change their passwords but cannot reuse their current password.
+- After 5 consecutive failed login attempts, further login attempts must be blocked for 15 minutes.
+- A successful login resets the failed-attempt counter.
+- Login error messages must not reveal whether an email address is registered.
+- Repeated failed login attempts must be recorded for security monitoring.
+- Users can maintain multiple active sessions across different devices.
+- Logging in on a new device must not automatically terminate existing sessions.
+- Users must have an option to log out from all devices, which invalidates all their active sessions.
+- Employees cannot change their registered email address themselves.
+- Organization Admin can change an employee's registered email address, subject to verification of the new address.
+- Employees can update their phone number and optionally upload, change or remove their profile picture.
+- Employees cannot independently change their official name, email address, department, reporting manager or role.
+- Organization Admin must not be able to view or directly set an employee's password. Admin can trigger or resend a password-reset request.
+- Employee accounts remain inactive until the invitation is accepted and the employee creates a password.
+- Invitation links must expire and be usable only once.
+- If an invitation expires, Organization Admin can resend it. A newly generated invitation link must invalidate the previous link.
+- Reactivating an existing employee must restore the existing account rather than create a duplicate account.
+- Organization Admin can change an employee's role without creating a new account.
+- After a role change, all active sessions belonging to that user must be invalidated, and the user must log in again for the new permissions to take effect.
+- Organization suspension must prevent users from accessing normal workspace features while retaining organizational records.
+- After renewal or reactivation, access must be restored according to the user's account status and assigned role.
+- Users can view their recent successful login activity, including date and time.
+- Detailed security logs, including failed login attempts, must only be accessible to authorized administrators.
+- Two-factor authentication (2FA) is excluded from the initial release and may be considered as a future enhancement.
+
+### BR-021 – Organization Lifecycle and Subscription Management
+
+- Organizations can register themselves directly without prior Platform Admin approval.
+- Upon successful registration, the system must create a separate organization workspace and assign the registering user as the first Organization Admin.
+- Organizations must verify their registered email address before activating the free trial.
+- Business-document verification is excluded from the initial release.
+- Each newly registered organization receives a 14-day free trial after successful email verification.
+- Organizations can access the core platform features during the free trial.
+- Organizations do not need to provide payment details to start the free trial.
+- Organization Admin can purchase a subscription during the free trial.
+- If an organization does not purchase a subscription before the trial expires, its normal workspace access must be restricted.
+- The platform must provide predefined subscription plans with different prices, billing periods and feature limits.
+- Organization Admin can view available plans and select, upgrade or downgrade a subscription.
+- Subscription pricing and exact plan limits will be defined separately.
+- Organizations can choose monthly or yearly billing.
+- Organization Admin can enable or disable automatic subscription renewal.
+- If a subscription expires without renewal, normal workspace access must be restricted while organizational data is retained.
+- Organization Admin can cancel a subscription. Cancellation must stop future automatic renewals.
+- After cancellation, the organization can continue using the platform until the end of its already-paid billing period.
+- Once the paid period ends, normal workspace access must be restricted.
+- After subscription expiration or cancellation, Organization Admin must retain access to the subscription and billing section to renew the subscription.
+- When an organization renews its subscription, its existing workspace and historical records must be restored without creating a new organization account.
+- Platform Admin can suspend or reactivate an organization when required.
+- Suspended organizations and their users must not be able to access normal workspace features.
+- Platform Admin must provide a reason when suspending an organization.
+- Organization suspension and reactivation actions must be recorded in the audit log.
+- Organizational data must be retained when a subscription expires, is cancelled or an organization is suspended.
+- Permanent deletion and data-retention periods must follow applicable legal requirements and platform policies.
+- The system must maintain the following organization subscription statuses:
+  - Trial
+  - Active
+  - Expired
+  - Cancelled
+  - Suspended
+- The organization's subscription status must determine which platform features and workspace access are permitted.
+
+### BR-022 – Tenant Data Isolation and Security
+
+- Each organization must have its own isolated workspace and business data.
+- Users must only be able to access data belonging to their own organization, based on their assigned roles and permissions.
+- The system must reject attempts to access another organization's data.
+- Cross-organization access attempts must not expose any information about the other organization's records.
+- Every organization must have a unique organization identifier.
+- All organization-owned business records must be associated with the correct organization identifier.
+- The system must identify the user's organization through their authenticated account.
+- Users must not be able to change their organization identifier to access another organization's data.
+- Platform Admin can manage organization accounts, subscription statuses and platform-level settings.
+- Platform Admin must not automatically receive unrestricted access to private organizational business data.
+- Any exceptional access to an organization's private data must require explicit authorization and must be recorded in the audit log, including who accessed it, when and why.
+- Reports, dashboards, searches, filters and exports must display only data belonging to the user's authorized organization.
+- Uploaded documents, expense receipts and bills must remain private to their respective organizations.
+- Users must only access documents they are authorized to view.
+- Changing a document URL or file identifier must not allow users to bypass access restrictions.
+- Document access must follow the permissions of the associated business record.
+- Background jobs must be associated with the correct organization identifier and must process only that organization's records.
+- Background processing must not retrieve or modify records belonging to another organization.
+- Every organization-owned database record must be associated with its organization identifier.
+- All database operations, including create, read, update and delete, must enforce organization-level data isolation.
+- The backend and database access rules must prevent accidental cross-organization data access.
+
+### BR-023 – User Roles and Permissions
+
+- The system must support the following six user roles:
+  - Platform Admin
+  - Organization Admin
+  - Finance Head
+  - Finance User
+  - Manager
+  - Employee
+- Platform Admin operates at the platform level and manages organization accounts, subscriptions and platform settings.
+- Organization Admin manages users, employee roles and organization-level settings within their own organization.
+- Finance Head oversees financial operations, reviews financial exceptions and performs responsibilities assigned to the role.
+- Finance User handles permitted financial operations, including expense verification, payment processing and related activities.
+- Manager reviews and approves expense requests submitted by employees assigned to them.
+- Employee can submit expense requests, request advances and view their own permitted records.
+- Each user must have only one assigned role within an organization in the initial release.
+- Assigning multiple roles to one user is excluded from the initial release.
+- Organization Admin assigns roles when creating or editing employee accounts.
+- Employees must not be able to assign or change their own roles.
+- Users must not be able to grant themselves additional permissions.
+- Organization Admin can change an employee's assigned role without creating a new account.
+- Every role change must be recorded in the audit log, including the previous role, new role, person who made the change and date/time.
+- After a role change, all active sessions belonging to that user must be invalidated.
+- The user must log in again for the updated permissions to take effect.
+- Users must not be allowed to approve their own expense requests.
+- If the normal approver is also the requester, the expense request must be sent to another authorized approver.
+- The system must not automatically approve an expense request because the requester and approver are the same person.
+- All role-based permissions must be enforced by the backend.
+- Hiding buttons or pages in the frontend alone must not be considered sufficient access control.
+- Unauthorized API requests and attempts to access restricted resources must be rejected by the backend.
+- Users must not gain access to restricted information by manually changing URLs, request parameters or identifiers.
+- Users must only access organization data and features permitted by their assigned role.
+- Role and permission changes must follow the audit and session-security requirements defined in BR-020.
+
 ## 6. Cross-Cutting Business Rules
 
 ### Tenant Data Isolation
@@ -215,52 +348,71 @@ WorkFlowX aims to bring these processes together in one centralized application.
 - Each organization's records must be isolated from other organizations.
 - The backend must derive tenant context from the authenticated user.
 - The application must not trust a tenant ID supplied only by the browser.
+- Organization-owned records, reports, documents and background jobs must remain associated with and restricted to the correct organization.
 
-### Authorization
+### Authorization and User Roles
 
-- Permissions must be checked on the backend.
-- Hiding a button in the user interface is not sufficient authorization.
+- The initial release supports Platform Admin, Organization Admin, Finance Head, Finance User, Manager and Employee roles.
+- Each user has only one assigned role within an organization in the initial release.
+- Permissions must be checked and enforced by the backend.
+- Hiding a button or page in the user interface is not sufficient authorization.
 - Users cannot grant themselves additional permissions.
+- Users must not approve their own expense requests.
+- Role changes must be recorded in the audit log and invalidate the affected user's active sessions.
 
 ### Auditability
 
 - Important business actions and sensitive changes must be recorded.
 - Audit records should identify who acted, when the action occurred, what changed and the reason where applicable.
+- Ordinary users must not be able to silently edit or delete audit records.
 
 ### Financial State Clarity
 
 - Keep submitted, pending, approved, rejected, cancelled, partially paid and paid states distinct.
 - Track approval commitments separately from actual payments.
 - Track advances separately from actual expenses and reconcile them.
+- Approval and payment are separate events.
 
 ### Historical Records
 
-- Deactivation and cancellation must not erase records needed for legitimate business history, reporting and audit.
+- Deactivation, cancellation, subscription expiry and organization suspension must not automatically erase records needed for legitimate business history, reporting and audit.
+- Data retention and permanent deletion must follow applicable legal requirements and platform policies.
+
+### Notifications
+
+- A dedicated notifications system, including push notifications and an in-app notification center, is excluded from the initial release.
+- Users will check request statuses and pending work through dashboards and the relevant expense and approval pages.
+- Essential transactional emails, such as account invitations and password-reset links, remain part of the related account workflows.
 
 ## 7. Scope Decisions and Deferred Items
 
-- Scheduled automatic reports are not part of the initial release.
+- A dedicated notifications system (email, push and in-app notification center) is excluded from the initial release. Users will check statuses and pending work through dashboards and relevant pages.
+- Scheduled automatic reports are excluded from the initial release.
+- Two-factor authentication (2FA) is excluded from the initial release and may be considered as a future enhancement.
+- Multiple roles per user are excluded from the initial release; each user has one assigned role within an organization.
+- Advanced background-processing capabilities are excluded from the initial release; essential organization-level isolation must still be enforced.
 - Temporary backup approval is handled by the Finance Head when activated by the Organization Admin; delegation between multiple managers is not included in the initial approach.
+- Subscription plans, exact prices, feature limits and detailed billing rules will be defined separately.
 - Implement essential workflows first and add advanced capabilities progressively.
-- Subscription management is part of the broader product direction, but detailed subscription requirements remain to be defined.
 
-## 8. Open Requirements
+## 8. Open Requirements and Deferred Details
 
-Requirements analysis is ongoing. The following areas still need discussion and confirmation:
+The core business requirements BR-001 to BR-023 have been discussed and documented. The following implementation details still require definition during solution design:
 
-- BR-020 – Notifications.
-- Receipt and supporting-document upload, storage and access rules.
-- Detailed role-permission matrix.
-- Organization activation, suspension and closure.
-- Detailed tenant-security requirements and verification scenarios.
-- Subscription plans, billing and plan restrictions.
-- Remaining workflow edge cases and acceptance criteria.
+- Detailed role-permission matrix, including the exact actions permitted for each role.
+- Exact subscription plan prices, feature limits, billing-provider integration and payment-failure handling.
+- Receipt and supporting-document file types, size limits, storage arrangements and retention periods.
+- Detailed approval routing rules, including any threshold-based exceptions.
+- Exact retention periods and permanent-deletion procedures, subject to applicable legal requirements.
+- Acceptance criteria and validation scenarios for each business requirement.
+- Detailed handling of exceptional workflow states and edge cases.
 
 ## 9. Document History
 
-| Version | Date | Description |
-|---|---|---|
-| 0.1 | 07 December 2026 | Initial draft covering BR-001 to BR-019 based on Day 01 requirements discussions. |
+| Version | Date             | Description                                                                                              |
+| ------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
+| 0.1     | 07 December 2026 | Initial draft covering BR-001 to BR-019 based on Day 01 requirements discussions.                        |
+| 0.2     | 09 December 2026 | Added BR-020 to BR-023 and updated cross-cutting rules, scope decisions and open implementation details. |
 
 ---
-*WorkFlowX – Business Requirements Document. This is a working draft and will be updated as requirements analysis continues.*
+*WorkFlowX – Business Requirements Document. Requirements BR-001 to BR-023 have been documented; detailed design and acceptance criteria remain to be completed.*
